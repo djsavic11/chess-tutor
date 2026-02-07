@@ -1,4 +1,5 @@
-import Stockfish from "stockfish";
+import Stockfish from "stockfish/src/stockfish-nnue-16-no-Worker.js";
+import stockfishWasmUrl from "stockfish/src/stockfish-nnue-16-no-Worker.wasm?url";
 import type { Score } from "./analysis";
 
 export type AnalysisResult = {
@@ -48,7 +49,9 @@ export class StockfishClient {
   private queue: Promise<void> = Promise.resolve();
 
   constructor() {
-    this.engine = Stockfish() as EngineWorker;
+    this.engine = Stockfish({
+      locateFile: (path: string) => (path.endsWith(".wasm") ? stockfishWasmUrl : path)
+    }) as EngineWorker;
     this.engine.postMessage("uci");
   }
 
