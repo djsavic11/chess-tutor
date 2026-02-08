@@ -12,7 +12,9 @@ export type TutorFeedback = {
   reasonType: TutorReasonType;
   title: string;
   explanation: string;
-  hint?: string;
+  hintSquare?: string;
+  hintIdea?: string;
+  solution?: string;
 };
 
 type PieceType = "p" | "n" | "b" | "r" | "q" | "k";
@@ -250,6 +252,7 @@ export function buildTutorFeedback(params: {
   pv?: string[];
 }): TutorFeedback {
   const grade = gradeFromCpLoss(params.cpLoss);
+  const solution = params.pv?.[0];
 
   const hanging = detectHangingPiece(params.afterFen, params.moverColor);
   if (hanging) {
@@ -258,7 +261,9 @@ export function buildTutorFeedback(params: {
       reasonType: "hanging-piece",
       title: "Hanging piece",
       explanation: `Your ${pieceName(hanging.type)} on ${hanging.square} is undefended and can be captured.`,
-      hint: `Consider defending ${hanging.square} or moving it.`
+      hintSquare: hanging.square,
+      hintIdea: `Consider defending ${hanging.square} or moving it.`,
+      solution
     };
   }
 
@@ -269,7 +274,8 @@ export function buildTutorFeedback(params: {
       reasonType: "bad-exchange",
       title: badExchange.title,
       explanation: badExchange.explanation,
-      hint: "Look for exchanges that trade equal or higher value pieces."
+      hintIdea: "Look for exchanges that trade equal or higher value pieces.",
+      solution
     };
   }
 
@@ -280,7 +286,8 @@ export function buildTutorFeedback(params: {
       reasonType: "tactical-shot",
       title: tactical.title,
       explanation: tactical.explanation,
-      hint: "Check for immediate threats like captures or checks."
+      hintIdea: "Check for immediate threats like captures or checks.",
+      solution
     };
   }
 
@@ -292,7 +299,8 @@ export function buildTutorFeedback(params: {
       explanation: `The evaluation improved by about ${Math.abs(
         Math.round(params.cpLoss)
       )} centipawns.`,
-      hint: "Look for ways to keep the initiative."
+      hintIdea: "Look for ways to keep the initiative.",
+      solution
     };
   }
 
@@ -304,6 +312,7 @@ export function buildTutorFeedback(params: {
       params.cpLoss !== undefined
         ? `The evaluation dropped by about ${Math.round(params.cpLoss)} centipawns.`
         : "The move reduced your position's evaluation.",
-    hint: "Try to improve piece activity and king safety."
+    hintIdea: "Try to improve piece activity and king safety.",
+    solution
   };
 }

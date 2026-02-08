@@ -53,6 +53,9 @@ export function useChessGame(coachColor: "w" | "b") {
 
   const onMove = useCallback(
     (from: string, to: string) => {
+      if (currentPly < moveHistory.length) {
+        return false;
+      }
       const beforeFen = game.fen();
       const moverColor = game.turn();
       const beforeAnalysis = analysisByFen[beforeFen];
