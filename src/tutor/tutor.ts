@@ -79,6 +79,9 @@ export function detectHangingPiece(afterFen: string, moverColor: "w" | "b") {
   let highestValue = -1;
 
   for (const piece of ownPieces) {
+    if (piece.type === "k") {
+      continue;
+    }
     if (!attackersBySquare.has(piece.square)) {
       continue;
     }
@@ -175,6 +178,18 @@ export function buildTutorFeedback(params: {
       title: tactical.title,
       explanation: tactical.explanation,
       hint: "Check for immediate threats like captures or checks."
+    };
+  }
+
+  if (params.cpLoss !== undefined && params.cpLoss <= 0) {
+    return {
+      grade,
+      reasonType: "generic",
+      title: "Position improved",
+      explanation: `The evaluation improved by about ${Math.abs(
+        Math.round(params.cpLoss)
+      )} centipawns.`,
+      hint: "Look for ways to keep the initiative."
     };
   }
 

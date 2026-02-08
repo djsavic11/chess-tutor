@@ -1,6 +1,6 @@
 import { Chess } from "chess.js";
 import { gradeFromCpLoss } from "../tutor/grades";
-import { detectHangingPiece } from "../tutor/tutor";
+import { buildTutorFeedback, detectHangingPiece } from "../tutor/tutor";
 
 describe("gradeFromCpLoss", () => {
   it("grades by thresholds", () => {
@@ -19,5 +19,32 @@ describe("detectHangingPiece", () => {
 
     expect(hanging).toBeDefined();
     expect(hanging?.square).toBe("e4");
+  });
+
+  it("does not consider the king as hanging", () => {
+    const game = new Chess("4r2k/8/8/8/8/8/8/4K3 b - - 0 1");
+    const hanging = detectHangingPiece(game.fen(), "w");
+
+    expect(hanging).toBeUndefined();
+  });
+});
+
+describe("buildTutorFeedback", () => {
+  it("reports improved evaluation when cp loss is negative", () => {
+    const base = new Chess();
+    const move = base.move("e4");
+    if (!move) {
+      throw new Error("Expected move to be legal");
+    }
+    const feedback = buildTutorFeedback({
+      beforeFen: base.fen(),
+      afterFen: base.fen(),
+      moverColor: "w",
+      move,
+      cpLoss: -35,
+      pv: []
+    });
+
+    expect(feedback.title).toBe("Position improved");
   });
 });
