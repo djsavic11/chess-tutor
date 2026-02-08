@@ -49,11 +49,6 @@ function setTurn(fen: string, turn: "w" | "b") {
   return parts.join(" ");
 }
 
-function getMovesForColor(fen: string, color: "w" | "b") {
-  const game = new Chess(setTurn(fen, color));
-  return game.moves({ verbose: true });
-}
-
 export function detectHangingPiece(afterFen: string, moverColor: "w" | "b") {
   const game = new Chess(afterFen);
   const opponentMoves = game.moves({ verbose: true });
