@@ -27,6 +27,8 @@ export async function summarizeWithOllama(
     })
   });
 
+  console.log(buildPrompt(input), response);
+
   if (!response.ok) {
     return null;
   }

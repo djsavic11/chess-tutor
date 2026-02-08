@@ -63,7 +63,7 @@ export default function TutorPanel({ feedback }: { feedback?: TutorFeedback }) {
           </div>
           <div className="rounded border border-slate-100 bg-slate-50 p-3">
             <p className="text-xs font-semibold uppercase text-slate-400">Coach</p>
-            <p className="text-slate-600">{summaryText || \"Preparing summary...\"}</p>
+            <p className="text-slate-600">{summaryText || "Preparing summary..."}</p>
           </div>
         </div>
       )}

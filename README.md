@@ -57,9 +57,17 @@ Set environment variables:
 
 ```bash
 VITE_LLM_PROVIDER=local
-VITE_OLLAMA_BASE_URL=http://localhost:11434
+VITE_OLLAMA_BASE_URL=/ollama
 VITE_OLLAMA_MODEL=llama3.1:8b
 ```
+
+Create a `.env` file (same level as `package.json`) and place the values there:
+
+```bash
+cp .env.example .env
+```
+
+`/ollama` is proxied to `http://localhost:11434` by Vite during development to avoid CORS issues.
 
 ### OpenAI
 
