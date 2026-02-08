@@ -4,6 +4,8 @@ import type { LlmSummaryInput } from "./types";
 import { summarizeWithOllama } from "./providers/ollama";
 import { summarizeWithOpenAI } from "./providers/openai";
 
+const PROMPT_VERSION = "v1";
+
 function buildInput(feedback: TutorFeedback): LlmSummaryInput {
   return {
     grade: feedback.grade,
@@ -11,7 +13,12 @@ function buildInput(feedback: TutorFeedback): LlmSummaryInput {
     explanation: feedback.explanation,
     hintSquare: feedback.hintSquare,
     hintIdea: feedback.hintIdea,
-    solution: feedback.solution
+    solution: feedback.solution,
+    moveSan: feedback.moveSan,
+    sideToMove: feedback.sideToMove,
+    cpLoss: feedback.cpLoss,
+    pv: feedback.pv,
+    promptVersion: PROMPT_VERSION
   };
 }
 

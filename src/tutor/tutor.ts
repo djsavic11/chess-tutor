@@ -15,6 +15,10 @@ export type TutorFeedback = {
   hintSquare?: string;
   hintIdea?: string;
   solution?: string;
+  moveSan: string;
+  sideToMove: "w" | "b";
+  cpLoss?: number;
+  pv?: string[];
 };
 
 type PieceType = "p" | "n" | "b" | "r" | "q" | "k";
@@ -253,10 +257,17 @@ export function buildTutorFeedback(params: {
 }): TutorFeedback {
   const grade = gradeFromCpLoss(params.cpLoss);
   const solution = params.pv?.[0];
+  const baseMeta = {
+    moveSan: params.move.san,
+    sideToMove: params.moverColor,
+    cpLoss: params.cpLoss,
+    pv: params.pv
+  };
 
   const hanging = detectHangingPiece(params.afterFen, params.moverColor);
   if (hanging) {
     return {
+      ...baseMeta,
       grade,
       reasonType: "hanging-piece",
       title: "Hanging piece",
@@ -270,6 +281,7 @@ export function buildTutorFeedback(params: {
   const badExchange = detectBadExchange(params.move);
   if (badExchange) {
     return {
+      ...baseMeta,
       grade,
       reasonType: "bad-exchange",
       title: badExchange.title,
@@ -282,6 +294,7 @@ export function buildTutorFeedback(params: {
   const tactical = detectTacticalShot(params.pv);
   if (tactical) {
     return {
+      ...baseMeta,
       grade,
       reasonType: "tactical-shot",
       title: tactical.title,
@@ -293,6 +306,7 @@ export function buildTutorFeedback(params: {
 
   if (params.cpLoss !== undefined && params.cpLoss <= 0) {
     return {
+      ...baseMeta,
       grade,
       reasonType: "generic",
       title: "Position improved",
@@ -305,6 +319,7 @@ export function buildTutorFeedback(params: {
   }
 
   return {
+    ...baseMeta,
     grade,
     reasonType: "generic",
     title: "Position worsened",

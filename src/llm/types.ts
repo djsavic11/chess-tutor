@@ -5,6 +5,11 @@ export type LlmSummaryInput = {
   hintSquare?: string;
   hintIdea?: string;
   solution?: string;
+  moveSan: string;
+  sideToMove: "w" | "b";
+  cpLoss?: number;
+  pv?: string[];
+  promptVersion: string;
 };
 
 export type LlmSummaryResult = {

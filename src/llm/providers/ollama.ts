@@ -6,6 +6,7 @@ function buildPrompt(input: LlmSummaryInput) {
     "Summarize the coaching feedback in 1-2 short sentences.",
     "Do not add new moves or squares.",
     "Use provided solution only if present.",
+    "Prefer referencing moveSan if available.",
     "Return JSON: {\"summary\":\"...\"}.",
     "Input:",
     JSON.stringify(input)
@@ -23,28 +24,32 @@ export async function summarizeWithOllama(
     body: JSON.stringify({
       model,
       prompt: buildPrompt(input),
-      stream: false
+      stream: false,
+      format: "json"
     })
   });
-
-  console.log(buildPrompt(input), response);
 
   if (!response.ok) {
     return null;
   }
 
   const data = (await response.json()) as { response?: string };
-  if (!data.response) {
+  const raw = data.response?.trim();
+  if (!raw) {
     return null;
   }
 
+  console.log(buildPrompt(input));
+  console.log(raw);
+
   try {
-    const parsed = JSON.parse(data.response) as LlmSummaryResult;
-    if (!parsed.summary) {
-      return null;
+    const parsed = JSON.parse(raw) as LlmSummaryResult;
+    if (parsed.summary) {
+      return parsed;
     }
-    return parsed;
   } catch {
-    return null;
+    // fall through to plain text
   }
+
+  return { summary: raw };
 }
