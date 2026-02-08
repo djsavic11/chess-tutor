@@ -46,3 +46,27 @@ npm test
 
 - Styling is intentionally minimal and separated from logic for easier iteration.
 - The board is sized responsively based on viewport width for now; this can be refined later.
+
+## LLM Summary (Optional)
+
+By default the coach summary is deterministic. You can enable local or OpenAI summaries.
+
+### Local (Ollama)
+
+Set environment variables:
+
+```bash
+VITE_LLM_PROVIDER=local
+VITE_OLLAMA_BASE_URL=http://localhost:11434
+VITE_OLLAMA_MODEL=llama3.1:8b
+```
+
+### OpenAI
+
+> Warning: using `VITE_OPENAI_API_KEY` in the browser exposes your key. Use a server proxy for production.
+
+```bash
+VITE_LLM_PROVIDER=openai
+VITE_OPENAI_API_KEY=your_key
+VITE_OPENAI_MODEL=gpt-4o-mini
+```
