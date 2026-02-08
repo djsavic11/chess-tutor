@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { gradeLabel, type MoveGrade } from "../tutor/grades";
 import type { TutorFeedback } from "../tutor/tutor";
 import { layout } from "../styles";
@@ -21,15 +20,14 @@ function gradeClass(grade: MoveGrade) {
 }
 
 export default function TutorPanel({ feedback }: { feedback?: TutorFeedback }) {
-  const [hintStep, setHintStep] = useState(0);
+  const summaryParts = [
+    feedback?.explanation,
+    feedback?.hintSquare ? `Square to watch: ${feedback.hintSquare}.` : undefined,
+    feedback?.hintIdea,
+    feedback?.solution ? `Best move: ${feedback.solution}.` : undefined
+  ].filter(Boolean);
 
-  useEffect(() => {
-    setHintStep(0);
-  }, [feedback?.title, feedback?.explanation, feedback?.reasonType]);
-
-  const showSquareHint = hintStep >= 1 && feedback?.hintSquare;
-  const showIdeaHint = hintStep >= 2 && feedback?.hintIdea;
-  const showSolution = hintStep >= 3 && feedback?.solution;
+  const summaryText = summaryParts.join(" ");
 
   return (
     <div className="mt-6">
@@ -47,40 +45,10 @@ export default function TutorPanel({ feedback }: { feedback?: TutorFeedback }) {
           </span>
           <div>
             <p className="font-semibold text-slate-900">{feedback.title}</p>
-            <p className="text-slate-600">{feedback.explanation}</p>
           </div>
           <div className="rounded border border-slate-100 bg-slate-50 p-3">
-            <p className="text-xs font-semibold uppercase text-slate-400">Hints</p>
-            {!showSquareHint && !showIdeaHint && !showSolution ? (
-              <p className="text-slate-600">Ask for a hint when you are ready.</p>
-            ) : null}
-            {showSquareHint ? (
-              <p className="text-slate-600">Square to watch: {feedback?.hintSquare}</p>
-            ) : null}
-            {showIdeaHint ? (
-              <p className="text-slate-600">{feedback?.hintIdea}</p>
-            ) : null}
-            {showSolution ? (
-              <p className="text-slate-600">Best move: {feedback?.solution}</p>
-            ) : null}
-          </div>
-          <div className="flex flex-wrap gap-2 text-xs">
-            <button
-              type="button"
-              className="rounded border border-slate-200 px-2 py-1 text-slate-600 disabled:opacity-40"
-              onClick={() => setHintStep((step) => Math.min(step + 1, 3))}
-              disabled={!feedback.hintSquare && !feedback.hintIdea && !feedback.solution}
-            >
-              Next hint
-            </button>
-            <button
-              type="button"
-              className="rounded border border-slate-200 px-2 py-1 text-slate-600 disabled:opacity-40"
-              onClick={() => setHintStep(3)}
-              disabled={!feedback.solution}
-            >
-              Show solution
-            </button>
+            <p className="text-xs font-semibold uppercase text-slate-400">Coach</p>
+            <p className="text-slate-600">{summaryText}</p>
           </div>
         </div>
       )}
