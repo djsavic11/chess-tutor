@@ -1,13 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
-import { Chess } from "chess.js";
+import { Chess, type Move } from "chess.js";
 import { calculateCpLoss } from "../engine/analysis";
 import { useEngineAnalysis } from "./useEngineAnalysis";
 import { buildTutorFeedback, type TutorFeedback } from "../tutor/tutor";
 
-export function useChessGame() {
-  const [game] = useState(() => new Chess());
+type MoveRecord = {
+  from: string;
+  to: string;
+  promotion?: string;
+  san: string;
+};
+
+export function useChessGame(coachColor: "w" | "b") {
+  const [game, setGame] = useState(() => new Chess());
   const [fen, setFen] = useState(game.fen());
   const [moves, setMoves] = useState<string[]>([]);
+  const [moveHistory, setMoveHistory] = useState<MoveRecord[]>([]);
+  const [currentPly, setCurrentPly] = useState(0);
   const [moveAnalyses, setMoveAnalyses] = useState<
     {
       san: string;
@@ -23,6 +32,25 @@ export function useChessGame() {
     analyzePosition(fen);
   }, [analyzePosition, fen]);
 
+  const rebuildGame = useCallback(
+    (history: MoveRecord[], ply: number) => {
+      const nextGame = new Chess();
+      for (let i = 0; i < ply; i += 1) {
+        const move = history[i];
+        nextGame.move({
+          from: move.from,
+          to: move.to,
+          promotion: move.promotion as Move["promotion"]
+        });
+      }
+      setGame(nextGame);
+      setFen(nextGame.fen());
+      setMoves(nextGame.history());
+      setCurrentPly(ply);
+    },
+    []
+  );
+
   const onMove = useCallback(
     (from: string, to: string) => {
       const beforeFen = game.fen();
@@ -36,7 +64,22 @@ export function useChessGame() {
 
       const nextFen = game.fen();
       setFen(nextFen);
-      setMoves(game.history());
+      const nextMoves = game.history();
+      setMoves(nextMoves);
+
+      const baseHistory = moveHistory.slice(0, currentPly);
+      const baseAnalyses = moveAnalyses.slice(0, currentPly);
+      const record: MoveRecord = {
+        from: move.from,
+        to: move.to,
+        promotion: move.promotion,
+        san: move.san
+      };
+
+      const nextHistory = [...baseHistory, record];
+      setMoveHistory(nextHistory);
+      setMoveAnalyses(baseAnalyses);
+      setCurrentPly(nextHistory.length);
 
       analyzePosition(nextFen).then((afterAnalysis) => {
         const cpLoss =
@@ -45,33 +88,64 @@ export function useChessGame() {
             : undefined;
 
         const evalAfter = -afterAnalysis.scoreCp;
-        const tutor = buildTutorFeedback({
-          beforeFen,
-          afterFen: nextFen,
-          moverColor,
-          move,
-          cpLoss,
-          pv: afterAnalysis.pv
-        });
+        const tutor =
+          moverColor === coachColor
+            ? buildTutorFeedback({
+                beforeFen,
+                afterFen: nextFen,
+                moverColor,
+                move,
+                cpLoss,
+                pv: afterAnalysis.pv
+              })
+            : undefined;
 
-        setMoveAnalyses((prev) => [
-          ...prev,
-          {
-            san: move.san,
-            cpLoss,
-            evalAfter,
-            pv: afterAnalysis.pv,
-            tutor
-          }
-        ]);
+        setMoveAnalyses((prev) => {
+          const trimmed = prev.slice(0, nextHistory.length - 1);
+          return [
+            ...trimmed,
+            {
+              san: move.san,
+              cpLoss,
+              evalAfter,
+              pv: afterAnalysis.pv,
+              tutor
+            }
+          ];
+        });
       });
 
       return true;
     },
-    [analysisByFen, analyzePosition, game]
+    [
+      analysisByFen,
+      analyzePosition,
+      coachColor,
+      currentPly,
+      game,
+      moveAnalyses,
+      moveHistory
+    ]
   );
 
   const currentAnalysis = analysisByFen[fen];
 
-  return { fen, moves, moveAnalyses, currentAnalysis, onMove };
+  const goToPly = useCallback(
+    (ply: number) => {
+      const clamped = Math.max(0, Math.min(moveHistory.length, ply));
+      rebuildGame(moveHistory, clamped);
+    },
+    [moveHistory, rebuildGame]
+  );
+
+  return {
+    fen,
+    moves,
+    moveAnalyses,
+    currentAnalysis,
+    onMove,
+    currentPly,
+    totalPlies: moveHistory.length,
+    goToPly
+  };
 }

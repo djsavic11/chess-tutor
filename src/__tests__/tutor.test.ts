@@ -27,6 +27,13 @@ describe("detectHangingPiece", () => {
 
     expect(hanging).toBeUndefined();
   });
+
+  it("does not flag a pawn defended by another pawn", () => {
+    const game = new Chess("8/8/8/4p3/3pP3/8/8/4K2k b - - 0 1");
+    const hanging = detectHangingPiece(game.fen(), "w");
+
+    expect(hanging).toBeUndefined();
+  });
 });
 
 describe("buildTutorFeedback", () => {

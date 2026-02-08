@@ -49,6 +49,113 @@ function setTurn(fen: string, turn: "w" | "b") {
   return parts.join(" ");
 }
 
+function isSquareAttackedByColor(
+  board: ReturnType<Chess["board"]>,
+  target: Square,
+  attacker: "w" | "b"
+) {
+  const file = target.charCodeAt(0) - "a".charCodeAt(0);
+  const rank = 8 - Number(target[1]);
+
+  const onBoard = (r: number, f: number) => r >= 0 && r < 8 && f >= 0 && f < 8;
+
+  const knightOffsets = [
+    [2, 1],
+    [2, -1],
+    [-2, 1],
+    [-2, -1],
+    [1, 2],
+    [1, -2],
+    [-1, 2],
+    [-1, -2]
+  ];
+
+  const kingOffsets = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+    [1, 1],
+    [1, -1],
+    [-1, 1],
+    [-1, -1]
+  ];
+
+  const pawnDir = attacker === "w" ? 1 : -1;
+  const pawnAttackRanks = rank + pawnDir;
+  if (onBoard(pawnAttackRanks, file - 1)) {
+    const piece = board[pawnAttackRanks][file - 1];
+    if (piece && piece.color === attacker && piece.type === "p") {
+      return true;
+    }
+  }
+  if (onBoard(pawnAttackRanks, file + 1)) {
+    const piece = board[pawnAttackRanks][file + 1];
+    if (piece && piece.color === attacker && piece.type === "p") {
+      return true;
+    }
+  }
+
+  for (const [dr, df] of knightOffsets) {
+    const r = rank + dr;
+    const f = file + df;
+    if (!onBoard(r, f)) {
+      continue;
+    }
+    const piece = board[r][f];
+    if (piece && piece.color === attacker && piece.type === "n") {
+      return true;
+    }
+  }
+
+  for (const [dr, df] of kingOffsets) {
+    const r = rank + dr;
+    const f = file + df;
+    if (!onBoard(r, f)) {
+      continue;
+    }
+    const piece = board[r][f];
+    if (piece && piece.color === attacker && piece.type === "k") {
+      return true;
+    }
+  }
+
+  const directions = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+    [1, 1],
+    [1, -1],
+    [-1, 1],
+    [-1, -1]
+  ];
+
+  for (const [dr, df] of directions) {
+    let r = rank + dr;
+    let f = file + df;
+    while (onBoard(r, f)) {
+      const piece = board[r][f];
+      if (piece) {
+        if (piece.color === attacker) {
+          const isDiagonal = dr !== 0 && df !== 0;
+          if (
+            (isDiagonal && (piece.type === "b" || piece.type === "q")) ||
+            (!isDiagonal && (piece.type === "r" || piece.type === "q"))
+          ) {
+            return true;
+          }
+        }
+        break;
+      }
+      r += dr;
+      f += df;
+    }
+  }
+
+  return false;
+}
+
 export function detectHangingPiece(afterFen: string, moverColor: "w" | "b") {
   const game = new Chess(afterFen);
   const opponentMoves = game.moves({ verbose: true });
@@ -86,11 +193,7 @@ export function detectHangingPiece(afterFen: string, moverColor: "w" | "b") {
       continue;
     }
 
-    const defenderGame = new Chess(setTurn(afterFen, moverColor));
-    defenderGame.remove(piece.square);
-    const defenders = defenderGame
-      .moves({ verbose: true })
-      .some((move) => move.to === piece.square);
+    const defenders = isSquareAttackedByColor(board, piece.square, moverColor);
 
     if (defenders) {
       continue;

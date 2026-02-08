@@ -8,13 +8,14 @@ const BOARD_PADDING = 48;
 type ChessBoardProps = {
   position: string;
   onMove: (from: string, to: string) => boolean;
+  orientation?: "white" | "black";
 };
 
 function clampBoardSize(width: number) {
   return Math.max(BOARD_MIN, Math.min(BOARD_MAX, width - BOARD_PADDING));
 }
 
-export default function ChessBoard({ position, onMove }: ChessBoardProps) {
+export default function ChessBoard({ position, onMove, orientation }: ChessBoardProps) {
   const [boardSize, setBoardSize] = useState(() =>
     clampBoardSize(window.innerWidth)
   );
@@ -29,6 +30,7 @@ export default function ChessBoard({ position, onMove }: ChessBoardProps) {
     <Chessboard
       position={position}
       boardWidth={boardSize}
+      boardOrientation={orientation}
       onPieceDrop={(from, to) => onMove(from, to)}
     />
   );

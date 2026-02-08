@@ -4,6 +4,8 @@ import { layout } from "../styles";
 type MoveListProps = {
   moves: string[];
   analyses?: { san: string; cpLoss?: number }[];
+  activePly?: number;
+  onSelectPly?: (ply: number) => void;
 };
 
 type MovePair = {
@@ -26,7 +28,12 @@ function groupMoves(moves: string[]): MovePair[] {
   return pairs;
 }
 
-export default function MoveList({ moves, analyses = [] }: MoveListProps) {
+export default function MoveList({
+  moves,
+  analyses = [],
+  activePly,
+  onSelectPly
+}: MoveListProps) {
   const grouped = groupMoves(moves);
 
   return (
@@ -45,14 +52,28 @@ export default function MoveList({ moves, analyses = [] }: MoveListProps) {
             return (
             <li key={pair.moveNumber} className={layout.moveRow}>
               <span className={layout.moveNumber}>{pair.moveNumber}.</span>
-              <span className={layout.moveText}>
+              <button
+                type="button"
+                className={`${layout.moveText} ${
+                  activePly === whiteIndex + 1 ? "text-slate-900" : "text-slate-600"
+                }`}
+                onClick={() => onSelectPly?.(whiteIndex + 1)}
+                disabled={!pair.white}
+              >
                 {pair.white ?? ""}
                 {whiteLoss ? ` (${whiteLoss})` : ""}
-              </span>
-              <span className={layout.moveText}>
+              </button>
+              <button
+                type="button"
+                className={`${layout.moveText} ${
+                  activePly === blackIndex + 1 ? "text-slate-900" : "text-slate-600"
+                }`}
+                onClick={() => onSelectPly?.(blackIndex + 1)}
+                disabled={!pair.black}
+              >
                 {pair.black ?? ""}
                 {blackLoss ? ` (${blackLoss})` : ""}
-              </span>
+              </button>
             </li>
             );
           })}
