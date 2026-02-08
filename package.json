@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "vitest"
+    "test": "vitest",
+    "postinstall": "node scripts/copy-stockfish.mjs"
   },
   "dependencies": {
     "chess.js": "^1.0.0",

@@ -1,5 +1,3 @@
-import Stockfish from "stockfish/src/stockfish-nnue-16-no-Worker.js";
-import stockfishWasmUrl from "stockfish/src/stockfish-nnue-16-no-Worker.wasm?url";
 import type { Score } from "./analysis";
 
 export type AnalysisResult = {
@@ -8,11 +6,15 @@ export type AnalysisResult = {
   pv: string[];
 };
 
-type EngineWorker = {
-  postMessage: (message: string) => void;
-  onmessage: ((event: MessageEvent | { data: string }) => void) | null;
-  terminate?: () => void;
-};
+function attachLineListener(engine: Worker, onLine: (line: string) => void) {
+  engine.onmessage = (event) => {
+    const line = typeof event.data === "string" ? event.data : String(event.data);
+    onLine(line);
+  };
+  return () => {
+    engine.onmessage = null;
+  };
+}
 
 function parseInfoLine(line: string) {
   const tokens = line.split(" ");
@@ -45,33 +47,61 @@ function parseInfoLine(line: string) {
 }
 
 export class StockfishClient {
-  private engine: EngineWorker;
+  private enginePromise: Promise<Worker>;
   private queue: Promise<void> = Promise.resolve();
+  private analysisTimeoutMs = 5000;
 
   constructor() {
-    this.engine = Stockfish({
-      locateFile: (path: string) => (path.endsWith(".wasm") ? stockfishWasmUrl : path)
-    }) as EngineWorker;
-    this.engine.postMessage("uci");
+    this.enginePromise = this.initEngine();
+  }
+
+  private async initEngine(): Promise<Worker> {
+    const engine = new Worker("/stockfish/stockfish-nnue-16-single.js");
+
+    await new Promise<void>((resolve) => {
+      let seenUciOk = false;
+      let seenReadyOk = false;
+      const cleanup = attachLineListener(engine, (line) => {
+        if (line.startsWith("uciok")) {
+          seenUciOk = true;
+        }
+        if (line.startsWith("readyok")) {
+          seenReadyOk = true;
+        }
+        if (seenUciOk && seenReadyOk) {
+          cleanup();
+          resolve();
+        }
+      });
+
+      engine.postMessage("uci");
+      engine.postMessage("isready");
+    });
+
+    return engine;
   }
 
   dispose() {
-    this.engine.onmessage = null;
-    this.engine.terminate?.();
+    void this.enginePromise
+      .then((engine) => {
+        engine.onmessage = null;
+        engine.terminate();
+      })
+      .catch(() => undefined);
   }
 
   analyze(fen: string, depth = 12): Promise<AnalysisResult> {
-    const run = () =>
-      new Promise<AnalysisResult>((resolve) => {
+    const run = async () => {
+      const engine = await this.enginePromise;
+      return new Promise<AnalysisResult>((resolve) => {
         let latest: AnalysisResult = {
           score: { type: "cp", value: 0 },
           depth: 0,
           pv: []
         };
 
-        this.engine.onmessage = (event) => {
-          const line = typeof event === "string" ? event : event.data;
-
+        let timeoutId: number | undefined;
+        const handleLine = (line: string) => {
           if (line.startsWith("info")) {
             const parsed = parseInfoLine(line);
             if (parsed && parsed.depth >= latest.depth) {
@@ -80,14 +110,26 @@ export class StockfishClient {
           }
 
           if (line.startsWith("bestmove")) {
+            cleanup();
+            if (timeoutId !== undefined) {
+              window.clearTimeout(timeoutId);
+            }
             resolve(latest);
           }
         };
 
-        this.engine.postMessage("ucinewgame");
-        this.engine.postMessage(`position fen ${fen}`);
-        this.engine.postMessage(`go depth ${depth}`);
+        const cleanup = attachLineListener(engine, handleLine);
+
+        engine.postMessage("ucinewgame");
+        engine.postMessage(`position fen ${fen}`);
+        engine.postMessage(`go depth ${depth}`);
+
+        timeoutId = window.setTimeout(() => {
+          cleanup();
+          resolve(latest);
+        }, this.analysisTimeoutMs);
       });
+    };
 
     const task = this.queue.then(run);
     this.queue = task.then(() => undefined, () => undefined);

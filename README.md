@@ -18,6 +18,8 @@ Minimal chess tutor starter built with React, TypeScript, chess.js, and react-ch
 npm install
 ```
 
+This runs a postinstall step to copy Stockfish assets into `public/stockfish`.
+
 ### Run the App
 
 ```bash
