@@ -2,5 +2,6 @@ node_modules
 .DS_Store
 dist
 *.env
+server/data
 public/stockfish/stockfish-nnue-16-single.js
 public/stockfish/stockfish-nnue-16-single.wasm

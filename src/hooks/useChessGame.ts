@@ -3,6 +3,7 @@ import { Chess, type Move, type Square } from "chess.js";
 import { calculateCpLoss } from "../engine/analysis";
 import { useEngineAnalysis } from "./useEngineAnalysis";
 import { buildTutorFeedback, type TutorFeedback } from "../tutor/tutor";
+import type { GameState } from "../game/types";
 
 type MoveRecord = {
   from: string;
@@ -146,6 +147,35 @@ export function useChessGame(coachColor: "w" | "b") {
 
   const currentAnalysis = analysisByFen[fen];
 
+  const resetGame = useCallback(() => {
+    const nextGame = new Chess();
+    setGame(nextGame);
+    setFen(nextGame.fen());
+    setMoves([]);
+    setMoveHistory([]);
+    setMoveAnalyses([]);
+    setCurrentPly(0);
+  }, []);
+
+  const loadGameState = useCallback((state: GameState) => {
+    const nextGame = new Chess();
+    const plyCount = Math.min(state.currentPly, state.moveHistory.length);
+    for (let i = 0; i < plyCount; i += 1) {
+      const move = state.moveHistory[i];
+      nextGame.move({
+        from: move.from,
+        to: move.to,
+        promotion: move.promotion as Move["promotion"]
+      });
+    }
+    setGame(nextGame);
+    setFen(nextGame.fen());
+    setMoves(nextGame.history());
+    setMoveHistory(state.moveHistory);
+    setMoveAnalyses(state.moveAnalyses);
+    setCurrentPly(plyCount);
+  }, []);
+
   const goToPly = useCallback(
     (ply: number) => {
       const clamped = Math.max(0, Math.min(moveHistory.length, ply));
@@ -158,10 +188,13 @@ export function useChessGame(coachColor: "w" | "b") {
     fen,
     moves,
     moveAnalyses,
+    moveHistory,
     currentAnalysis,
     onMove,
     currentPly,
     totalPlies: moveHistory.length,
-    goToPly
+    goToPly,
+    resetGame,
+    loadGameState
   };
 }
