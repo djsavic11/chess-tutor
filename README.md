@@ -71,10 +71,23 @@ cp .env.example .env
 
 ### OpenAI
 
-> Warning: using `VITE_OPENAI_API_KEY` in the browser exposes your key. Use a server proxy for production.
+> The OpenAI API key is now read by the local Express server. Do not put it in `.env` for the frontend.
 
 ```bash
 VITE_LLM_PROVIDER=openai
-VITE_OPENAI_API_KEY=your_key
 VITE_OPENAI_MODEL=gpt-4o-mini
+```
+
+Create a server-side `.env` (or export variables in your shell) for the Express server. You can reuse `VITE_OPENAI_API_KEY` or set `OPENAI_API_KEY`:
+
+```bash
+OPENAI_API_KEY=your_key
+VITE_OPENAI_API_KEY=your_key
+OPENAI_MODEL=gpt-4o-mini
+```
+
+Start the server in another terminal:
+
+```bash
+npm run dev:server
 ```

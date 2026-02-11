@@ -7,8 +7,6 @@ export const llmConfig = {
     model: import.meta.env.VITE_OLLAMA_MODEL ?? "llama3.1:8b"
   },
   openai: {
-    apiKey: import.meta.env.VITE_OPENAI_API_KEY ?? "",
-    model: import.meta.env.VITE_OPENAI_MODEL ?? "gpt-4o-mini",
-    baseUrl: import.meta.env.VITE_OPENAI_BASE_URL ?? "https://api.openai.com/v1"
+    model: import.meta.env.VITE_OPENAI_MODEL ?? "gpt-4o-mini"
   }
 };

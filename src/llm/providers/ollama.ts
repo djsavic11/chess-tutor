@@ -4,8 +4,9 @@ import { llmConfig } from "../config";
 function buildPrompt(input: LlmSummaryInput) {
   return [
     "You are a chess coach. Produce a natural, helpful coaching comment (1-3 sentences).",
-    "You may be creative in tone, but stay faithful to the input.",
-    "If a solution is provided, you may mention it with a brief reason.",
+    "You will receive: the move the user played, Stockfish evaluation before/after, and Stockfish best line (pv).",
+    "Explain why the user's move is good/bad and what Stockfish suggests instead, if any.",
+    "You may be creative in tone, but stay faithful to the input (no new moves/squares).",
     "Avoid listing raw data; speak naturally.",
     "Return JSON: {\"coachComment\":\"...\"}.",
     "Input:",

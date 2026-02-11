@@ -70,6 +70,10 @@ export async function summarizeTutorFeedback(
   }
 
   const input = buildInput(feedback);
+  if (import.meta.env.VITE_LLM_DEBUG === "true") {
+    // eslint-disable-next-line no-console
+    console.log("[LLM input]", input);
+  }
 
   if (provider === "local") {
     const result = await summarizeWithOllama(input);
