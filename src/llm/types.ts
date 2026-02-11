@@ -10,8 +10,10 @@ export type LlmSummaryInput = {
   cpLoss?: number;
   pv?: string[];
   promptVersion: string;
+  evalBefore?: number;
+  evalAfter?: number;
 };
 
 export type LlmSummaryResult = {
-  summary: string;
+  coachComment: string;
 };

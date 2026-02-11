@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Chess, type Move } from "chess.js";
+import { Chess, type Move, type Square } from "chess.js";
 import { calculateCpLoss } from "../engine/analysis";
 import { useEngineAnalysis } from "./useEngineAnalysis";
 import { buildTutorFeedback, type TutorFeedback } from "../tutor/tutor";
@@ -56,7 +56,21 @@ export function useChessGame(coachColor: "w" | "b") {
       const beforeFen = game.fen();
       const moverColor = game.turn();
       const beforeAnalysis = analysisByFen[beforeFen];
-      const move = game.move({ from, to, promotion: "q" });
+      const piece = game.get(from as Square);
+      let resolvedTo = to as Square;
+      if (piece?.type === "k") {
+        if (from === "e1" && to === "h1") {
+          resolvedTo = "g1";
+        } else if (from === "e1" && to === "a1") {
+          resolvedTo = "c1";
+        } else if (from === "e8" && to === "h8") {
+          resolvedTo = "g8";
+        } else if (from === "e8" && to === "a8") {
+          resolvedTo = "c8";
+        }
+      }
+
+      const move = game.move({ from, to: resolvedTo, promotion: "q" });
 
       if (!move) {
         return false;
@@ -96,7 +110,9 @@ export function useChessGame(coachColor: "w" | "b") {
                 moverColor,
                 move,
                 cpLoss,
-                pv: beforeAnalysis?.pv ?? afterAnalysis.pv
+                pv: beforeAnalysis?.pv ?? afterAnalysis.pv,
+                evalBefore: beforeAnalysis ? -beforeAnalysis.scoreCp : undefined,
+                evalAfter
               })
             : undefined;
 

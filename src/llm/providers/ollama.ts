@@ -3,11 +3,10 @@ import { llmConfig } from "../config";
 
 function buildPrompt(input: LlmSummaryInput) {
   return [
-    "Summarize the coaching feedback in 1-2 short sentences.",
-    "Do not add new moves or squares.",
-    "Use provided solution only if present.",
-    "Prefer referencing moveSan if available.",
-    "Return JSON: {\"summary\":\"...\"}.",
+    "You are a chess coach. Produce one short coaching comment.",
+    "Use the input data only. Do not add new moves or squares.",
+    "If a solution is provided, mention it briefly with a reason.",
+    "Return JSON: {\"coachComment\":\"...\"}.",
     "Input:",
     JSON.stringify(input)
   ].join("\n");
@@ -51,5 +50,5 @@ export async function summarizeWithOllama(
     // fall through to plain text
   }
 
-  return { summary: raw };
+  return { coachComment: raw };
 }

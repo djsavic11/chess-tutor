@@ -19,6 +19,8 @@ export type TutorFeedback = {
   sideToMove: "w" | "b";
   cpLoss?: number;
   pv?: string[];
+  evalBefore?: number;
+  evalAfter?: number;
 };
 
 type PieceType = "p" | "n" | "b" | "r" | "q" | "k";
@@ -254,6 +256,8 @@ export function buildTutorFeedback(params: {
   move: Move;
   cpLoss?: number;
   pv?: string[];
+  evalBefore?: number;
+  evalAfter?: number;
 }): TutorFeedback {
   const grade = gradeFromCpLoss(params.cpLoss);
   const solution = params.pv?.[0];
@@ -261,7 +265,9 @@ export function buildTutorFeedback(params: {
     moveSan: params.move.san,
     sideToMove: params.moverColor,
     cpLoss: params.cpLoss,
-    pv: params.pv
+    pv: params.pv,
+    evalBefore: params.evalBefore,
+    evalAfter: params.evalAfter
   };
 
   const hanging = detectHangingPiece(params.afterFen, params.moverColor);

@@ -18,40 +18,57 @@ function buildInput(feedback: TutorFeedback): LlmSummaryInput {
     sideToMove: feedback.sideToMove,
     cpLoss: feedback.cpLoss,
     pv: feedback.pv,
-    promptVersion: PROMPT_VERSION
+    promptVersion: PROMPT_VERSION,
+    evalBefore: feedback.evalBefore,
+    evalAfter: feedback.evalAfter
   };
 }
 
 export function deterministicSummary(feedback: TutorFeedback) {
-  const summaryParts = [
+  const gradeText =
+    feedback.grade === "best" || feedback.grade === "good"
+      ? "Good move."
+      : feedback.grade === "inaccuracy"
+        ? "Slight inaccuracy."
+        : feedback.grade === "mistake"
+          ? "Mistake."
+          : feedback.grade === "blunder"
+            ? "Blunder."
+            : "Move noted.";
+
+  const parts = [
+    gradeText,
     feedback.explanation,
-    feedback.hintSquare ? `Square to watch: ${feedback.hintSquare}.` : undefined,
     feedback.hintIdea,
-    feedback.solution ? `Best move: ${feedback.solution}.` : undefined
+    feedback.solution ? `Better is ${feedback.solution}.` : undefined
   ].filter(Boolean);
 
-  return summaryParts.join(" ");
+  return parts.join(" ");
 }
+
+export type TutorSummary = {
+  coachComment: string;
+};
 
 export async function summarizeTutorFeedback(
   feedback: TutorFeedback
-): Promise<string> {
+): Promise<TutorSummary> {
   const provider = llmConfig.provider;
   if (provider === "off") {
-    return deterministicSummary(feedback);
+    return { coachComment: deterministicSummary(feedback) };
   }
 
   const input = buildInput(feedback);
 
   if (provider === "local") {
     const result = await summarizeWithOllama(input);
-    return result?.summary ?? deterministicSummary(feedback);
+    return result ?? { coachComment: deterministicSummary(feedback) };
   }
 
   if (provider === "openai") {
     const result = await summarizeWithOpenAI(input);
-    return result?.summary ?? deterministicSummary(feedback);
+    return result ?? { coachComment: deterministicSummary(feedback) };
   }
 
-  return deterministicSummary(feedback);
+  return { coachComment: deterministicSummary(feedback) };
 }

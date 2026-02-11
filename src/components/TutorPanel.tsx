@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { gradeLabel, type MoveGrade } from "../tutor/grades";
 import type { TutorFeedback } from "../tutor/tutor";
 import { layout } from "../styles";
-import { summarizeTutorFeedback } from "../llm/summarizer";
+import { summarizeTutorFeedback, type TutorSummary } from "../llm/summarizer";
 
 function gradeClass(grade: MoveGrade) {
   switch (grade) {
@@ -22,19 +22,19 @@ function gradeClass(grade: MoveGrade) {
 }
 
 export default function TutorPanel({ feedback }: { feedback?: TutorFeedback }) {
-  const [summaryText, setSummaryText] = useState<string>("");
+  const [summary, setSummary] = useState<TutorSummary | null>(null);
 
   useEffect(() => {
     let active = true;
     if (!feedback) {
-      setSummaryText("");
+      setSummary(null);
       return () => undefined;
     }
 
     summarizeTutorFeedback(feedback)
-      .then((summary) => {
+      .then((summaryResult) => {
         if (active) {
-          setSummaryText(summary);
+          setSummary(summaryResult);
         }
       })
       .catch(() => undefined);
@@ -63,7 +63,7 @@ export default function TutorPanel({ feedback }: { feedback?: TutorFeedback }) {
           </div>
           <div className="rounded border border-slate-100 bg-slate-50 p-3">
             <p className="text-xs font-semibold uppercase text-slate-400">Coach</p>
-            <p className="text-slate-600">{summaryText || "Preparing summary..."}</p>
+            <p className="text-slate-600">{summary?.coachComment || "Preparing summary..."}</p>
           </div>
         </div>
       )}

@@ -6,7 +6,7 @@ function buildMessages(input: LlmSummaryInput) {
     {
       role: "system",
       content:
-        "You are a chess coach. Output JSON only. Summarize feedback in 1-2 short sentences. Do not add new moves or squares. Prefer referencing moveSan if available."
+        "You are a chess coach. Output JSON only. Write one short coaching comment. Do not add new moves or squares. Use provided solution only if present."
     },
     {
       role: "user",
@@ -68,9 +68,9 @@ export async function summarizeWithOpenAI(
           schema: {
             type: "object",
             properties: {
-              summary: { type: "string" }
+              coachComment: { type: "string" }
             },
-            required: ["summary"],
+            required: ["coachComment"],
             additionalProperties: false
           }
         }
