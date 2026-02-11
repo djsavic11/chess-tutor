@@ -7,14 +7,20 @@ import { summarizeWithOpenAI } from "./providers/openai";
 const PROMPT_VERSION = "v1";
 
 function buildInput(feedback: TutorFeedback): LlmSummaryInput {
+  const solution =
+    feedback.solution === feedback.moveSan || feedback.solution === feedback.moveUci
+      ? undefined
+      : feedback.solution;
+
   return {
     grade: feedback.grade,
     reasonType: feedback.reasonType,
     explanation: feedback.explanation,
     hintSquare: feedback.hintSquare,
     hintIdea: feedback.hintIdea,
-    solution: feedback.solution,
+    solution,
     moveSan: feedback.moveSan,
+    moveUci: feedback.moveUci,
     sideToMove: feedback.sideToMove,
     cpLoss: feedback.cpLoss,
     pv: feedback.pv,
@@ -25,6 +31,11 @@ function buildInput(feedback: TutorFeedback): LlmSummaryInput {
 }
 
 export function deterministicSummary(feedback: TutorFeedback) {
+  const solution =
+    feedback.solution === feedback.moveSan || feedback.solution === feedback.moveUci
+      ? undefined
+      : feedback.solution;
+
   const gradeText =
     feedback.grade === "best" || feedback.grade === "good"
       ? "Good move."
@@ -40,7 +51,7 @@ export function deterministicSummary(feedback: TutorFeedback) {
     gradeText,
     feedback.explanation,
     feedback.hintIdea,
-    feedback.solution ? `Better is ${feedback.solution}.` : undefined
+    solution ? `Better is ${solution}.` : undefined
   ].filter(Boolean);
 
   return parts.join(" ");

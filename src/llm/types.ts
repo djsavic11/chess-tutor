@@ -6,6 +6,7 @@ export type LlmSummaryInput = {
   hintIdea?: string;
   solution?: string;
   moveSan: string;
+  moveUci: string;
   sideToMove: "w" | "b";
   cpLoss?: number;
   pv?: string[];

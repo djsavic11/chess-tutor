@@ -16,6 +16,7 @@ export type TutorFeedback = {
   hintIdea?: string;
   solution?: string;
   moveSan: string;
+  moveUci: string;
   sideToMove: "w" | "b";
   cpLoss?: number;
   pv?: string[];
@@ -263,6 +264,7 @@ export function buildTutorFeedback(params: {
   const solution = params.pv?.[0];
   const baseMeta = {
     moveSan: params.move.san,
+    moveUci: `${params.move.from}${params.move.to}${params.move.promotion ?? ""}`,
     sideToMove: params.moverColor,
     cpLoss: params.cpLoss,
     pv: params.pv,
