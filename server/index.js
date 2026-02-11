@@ -1,5 +1,8 @@
 import express from "express";
+import { config as loadEnv } from "dotenv";
 import OpenAI from "openai";
+
+loadEnv();
 
 const app = express();
 const port = process.env.PORT ? Number(process.env.PORT) : 3001;
