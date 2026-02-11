@@ -3,9 +3,10 @@ import { llmConfig } from "../config";
 
 function buildPrompt(input: LlmSummaryInput) {
   return [
-    "You are a chess coach. Produce one short coaching comment.",
-    "Use the input data only. Do not add new moves or squares.",
-    "If a solution is provided, mention it briefly with a reason.",
+    "You are a chess coach. Produce a natural, helpful coaching comment (1-3 sentences).",
+    "You may be creative in tone, but stay faithful to the input.",
+    "If a solution is provided, you may mention it with a brief reason.",
+    "Avoid listing raw data; speak naturally.",
     "Return JSON: {\"coachComment\":\"...\"}.",
     "Input:",
     JSON.stringify(input)

@@ -6,7 +6,7 @@ function buildMessages(input: LlmSummaryInput) {
     {
       role: "system",
       content:
-        "You are a chess coach. Output JSON only. Write one short coaching comment. Do not add new moves or squares. Use provided solution only if present."
+        "You are a chess coach. Output JSON only. Write a natural coaching comment (1-3 sentences). You may be creative in tone but stay faithful to input. Use provided solution only if present."
     },
     {
       role: "user",
