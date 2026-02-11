@@ -96,7 +96,7 @@ export function useChessGame(coachColor: "w" | "b") {
                 moverColor,
                 move,
                 cpLoss,
-                pv: afterAnalysis.pv
+                pv: beforeAnalysis?.pv ?? afterAnalysis.pv
               })
             : undefined;
 
